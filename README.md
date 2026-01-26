@@ -1,48 +1,60 @@
 # Invoice to Tally Converter
 
-**Complete full-stack application for extracting invoice data using OCR and AI, then converting to Tally-compatible format.**
+**Complete full-stack application for extracting invoice data using AI Vision and converting to Tally ERP Professional format.**
 
-![Tech Stack](https://img.shields.io/badge/React-18-blue) ![Node.js](https://img.shields.io/badge/Node.js-18+-green) ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-cyan) ![License](https://img.shields.io/badge/License-MIT-yellow)
+![Tech Stack](https://img.shields.io/badge/React-18-blue) ![Node.js](https://img.shields.io/badge/Node.js-18+-green) ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-cyan) ![MongoDB](https://img.shields.io/badge/MongoDB-Optional-green) ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ## 🎯 Overview
 
-This application uses **Tesseract.js** for OCR text extraction and **Google Gemini AI** to intelligently parse invoice data into a structured format compatible with Tally accounting software. Built with a modern React frontend and robust Node.js backend.
+This application uses **Google Gemini Vision API** to intelligently extract data from invoice images and present it in **Tally Professional Excel format**. Built with a modern React frontend and robust Node.js backend with MongoDB integration for invoice history management.
 
 ## ✨ Features
 
 ### Frontend
-- 🎨 Modern, responsive UI with Tailwind CSS
+- 🎨 **Tally Excel-style UI** with professional grid layout
 - 📤 Drag & drop file upload
 - 🖼️ Image preview before processing
-- 📊 Organized, collapsible data display
+- 📊 **Professional Tally format display** (Table & Voucher views)
+- 📜 **Invoice History** with view and delete functionality
 - 💾 Export to JSON and CSV formats
-- ⚡ Real-time loading states
+- ⚡ Real-time loading states with retry logic
 - 🎯 User-friendly error handling
 - 🎉 Success notifications
 
 ### Backend
-- 🔍 OCR text extraction with Tesseract.js
-- 🤖 AI-powered data extraction with Gemini
-- 💾 PostgreSQL database via Supabase
+- 🤖 **Google Gemini Vision AI** for direct image-to-data extraction
+- 💾 **MongoDB integration** for invoice storage (optional)
+- 🔁 **Exponential backoff retry logic** for API quota errors
 - 📁 File upload handling with Multer
 - ✅ Data validation and error handling
 - 🔒 Secure API endpoints
 - 📝 Comprehensive logging
+- 🏢 Support for multiple invoice types (Sales, Purchase, Utility Bills, Telecom)
 
 ## 🏗️ Architecture
 
 ```
 ┌─────────────┐      ┌──────────────┐      ┌─────────────┐
-│   React     │─────▶│   Express    │─────▶│ Tesseract   │
-│  Frontend   │      │   Backend    │      │     OCR     │
+│   React     │─────▶│   Express    │─────▶│   Gemini    │
+│  Frontend   │      │   Backend    │      │  Vision API │
+│  (Vite)     │      │ (Node.js)    │      │    (AI)     │
 └─────────────┘      └──────────────┘      └─────────────┘
-                            │                      │
-                            ▼                      ▼
-                     ┌──────────────┐      ┌─────────────┐
-                     │   Gemini AI  │      │  Supabase   │
-                     │  Extraction  │      │  Database   │
-                     └──────────────┘      └─────────────┘
+      │                      │                      │
+      │                      ▼                      │
+      │               ┌──────────────┐             │
+      │               │   MongoDB    │◀────────────┘
+      │               │  (Optional)  │
+      └──────────────▶│   History    │
+                      └──────────────┘
 ```
+
+### Data Flow:
+1. User uploads invoice image
+2. Backend processes with Gemini Vision API
+3. AI extracts structured data (no OCR needed)
+4. Data saved to MongoDB (if configured)
+5. Frontend displays in Tally Excel format
+6. User can view history, export, or delete invoices
 
 ## 📁 Project Structure
 
@@ -50,32 +62,37 @@ This application uses **Tesseract.js** for OCR text extraction and **Google Gemi
 Tally_Converter/
 ├── backend/                    # Node.js backend
 │   ├── config/                # Configuration files
-│   │   ├── gemini.js         # Gemini AI setup
-│   │   └── supabase.js       # Database connection
-│   ├── database/
-│   │   └── schema.sql        # PostgreSQL schema
+│   │   ├── gemini.js         # Gemini AI Vision setup
+│   │   └── mongodb.js        # MongoDB connection
+│   ├── models/
+│   │   └── Invoice.js        # Invoice schema
+│   ├── controllers/
+│   │   └── invoiceController.js  # Invoice CRUD
 │   ├── middleware/
 │   │   └── upload.js         # Multer configuration
 │   ├── routes/
-│   │   └── upload.js         # API routes
+│   │   ├── upload.js         # Upload & extract API
+│   │   └── invoices.js       # Invoice management
 │   ├── utils/
-│   │   ├── ocr.js           # OCR processing
-│   │   └── aiExtractor.js   # AI extraction
-│   ├── server.js            # Express server
+│   │   ├── aiExtractor.js    # Gemini Vision AI
+│   │   └── batchProcessor.js # Batch processing
+│   ├── uploads/              # Temporary file storage
+│   ├── server.js             # Express server
 │   ├── package.json
-│   └── .env.example
+│   └── .env                  # Environment variables
 │
 ├── frontend/                   # React frontend
 │   ├── src/
 │   │   ├── api/
 │   │   │   └── invoiceApi.js    # API client
 │   │   ├── components/
-│   │   │   ├── FileUpload.jsx
-│   │   │   ├── InvoiceDisplay.jsx
-│   │   │   ├── DownloadButtons.jsx
-│   │   │   └── LoadingSpinner.jsx
+│   │   │   ├── FileUpload.jsx   # Upload UI
+│   │   │   ├── TallyFormatDisplay.jsx  # Excel view
+│   │   │   ├── InvoiceHistory.jsx      # History table
+│   │   │   ├── DownloadButtons.jsx     # Export buttons
+│   │   │   └── LoadingSpinner.jsx      # Loading UI
 │   │   ├── utils/
-│   │   │   └── csvConverter.js
+│   │   │   └── csvConverter.js  # CSV export
 │   │   ├── App.jsx
 │   │   ├── main.jsx
 │   │   └── index.css
@@ -83,7 +100,10 @@ Tally_Converter/
 │   ├── vite.config.js
 │   └── tailwind.config.js
 │
-└── README.md                   # This file
+├── ARCHITECTURE.md            # System architecture
+├── CODE_FLOW.md              # Code flow documentation
+├── DEPLOYMENT.md             # Deployment guide
+└── README.md                 # This file
 ```
 
 ## 🚀 Quick Start
@@ -92,167 +112,245 @@ Tally_Converter/
 
 - **Node.js** 18 or higher
 - **npm** or **yarn**
-- **Google Gemini API key** ([Get one here](https://makersuite.google.com/app/apikey))
-- **Supabase account** ([Sign up here](https://supabase.com))
+- **Google Gemini API key** ([Get one here](https://aistudio.google.com/app/apikey))
+- **MongoDB** (Optional, for invoice history) - Local or Atlas
 
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd Tally_Converter
+git clone https://github.com/yourusername/tally-converter.git
+cd tally-converter
 ```
 
 ### 2. Backend Setup
 
 ```bash
-# Navigate to backend
 cd backend
-
-# Install dependencies
 npm install
+```
 
-# Configure environment variables
-cp .env.example .env
-# Edit .env with your API keys and credentials
+Create a `.env` file in the `backend/` directory:
 
-# Set up database
-# Go to Supabase SQL Editor and run database/schema.sql
+```env
+# Server Configuration
+PORT=5000
+NODE_ENV=development
 
-# Start backend server
+# Frontend URL (for CORS)
+FRONTEND_URL=http://localhost:5173
+
+# Google Gemini API Configuration (REQUIRED)
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# MongoDB Configuration (OPTIONAL - for invoice history)
+# If not set, app works without database (no history)
+MONGODB_URI=mongodb://localhost:27017/tally_invoices
+# Or use MongoDB Atlas:
+# MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/tally_invoices
+```
+
+**⚠️ Important:** Replace `your_gemini_api_key_here` with your actual API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+
+Start the backend server:
+
+```bash
 npm start
 ```
 
-Backend will run on `http://localhost:5000`
+Server will run on `http://localhost:5000`
 
 ### 3. Frontend Setup
 
 ```bash
-# Navigate to frontend (in a new terminal)
-cd frontend
-
-# Install dependencies
+cd ../frontend
 npm install
-
-# Start development server
 npm run dev
 ```
 
-Frontend will open at `http://localhost:5173`
+Frontend will run on `http://localhost:5173`
 
-## ⚙️ Configuration
+### 4. MongoDB Setup (Optional)
 
-### Backend Environment Variables
+**Option A: Local MongoDB**
+```bash
+# Install MongoDB locally
+# Windows: Download from mongodb.com
+# Mac: brew install mongodb-community
+# Linux: apt-get install mongodb
 
-Create `backend/.env`:
-
-```env
-PORT=5000
-NODE_ENV=development
-
-# Google Gemini API
-GEMINI_API_KEY=your_gemini_api_key_here
-
-# Supabase Configuration
-SUPABASE_URL=your_supabase_project_url
-SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# Frontend URL (for CORS)
-FRONTEND_URL=http://localhost:5173
+# Start MongoDB
+mongod
 ```
 
-### Frontend Environment Variables (Optional)
+**Option B: MongoDB Atlas (Cloud)**
+1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+2. Create free cluster
+3. Get connection string
+4. Add to `.env` as `MONGODB_URI`
 
-Create `frontend/.env`:
 
-```env
-VITE_API_URL=http://localhost:5000
-```
 
 ## 📖 Usage Guide
 
-1. **Start both servers** (backend and frontend)
-2. **Open the application** in your browser (`http://localhost:5173`)
-3. **Upload an invoice**:
-   - Drag and drop an invoice image, or
-   - Click "Browse Files" to select
-4. **Click "Extract Data"** to process
-5. **Review the extracted data** in organized sections
-6. **Download results**:
-   - **JSON** for complete data preservation
-   - **CSV** for Tally import or spreadsheet use
+### Step 1: Upload Invoice
+1. Open the application at `http://localhost:5173`
+2. Click "Choose File" or drag & drop invoice image
+3. Supported formats: JPG, PNG, PDF (images)
+4. Click "Upload & Process"
 
-## 🎨 Supported File Types
+### Step 2: View Extracted Data
+- **Excel View**: Professional Tally grid layout with borders
+- **Voucher View**: Traditional Tally voucher format
+- Toggle between views using the buttons
+- All fields automatically mapped from backend
 
-- **Images**: JPEG, PNG, GIF, WebP
-- **Documents**: PDF
-- **Max size**: 10MB
+### Step 3: Export Data
+- **Download JSON**: For API integration or backup
+- **Download CSV**: For Excel/Tally import
+- Click respective buttons in the display
 
-## 📊 Data Schema
+### Step 4: View History (MongoDB Required)
+1. Click "Invoice History" tab
+2. See all processed invoices in table format
+3. Click "View" to see invoice details
+4. Click 🗑️ to delete (with confirmation)
+5. Pagination for large datasets
 
-The AI extracts data following this Tally-compatible schema:
+### Step 5: Import to Tally
+1. Download CSV file
+2. Open Tally ERP
+3. Go to Gateway → Display → Day Book → Import
+4. Select CSV file
+5. Map fields as needed
 
+## 🎨 UI Features
+
+### Tally Excel Format Display
+```
+┌────────────────────────────────────────────────┐
+│ INVOICE REGISTER                     🔄 Refresh│
+├────────────────────────────────────────────────┤
+│ # │ INVOICE NO. │ DATE │ PARTY │ TYPE │ AMOUNT│
+├───┼─────────────┼──────┼───────┼──────┼───────┤
+│ 1 │ INV-001     │ 12-Jan│ ABC  │ Sales│ ₹5,000│
+│ 2 │ INV-002     │ 15-Jan│ XYZ  │ Purch│ ₹3,500│
+└────────────────────────────────────────────────┘
+```
+
+### Supported Invoice Types
+- ✅ Sales Invoice (B2B, B2C)
+- ✅ Purchase Invoice
+- ✅ Utility Bills (Electricity, Water, Gas)
+- ✅ Telecom Bills (Mobile, Internet)
+- ✅ Credit/Debit Notes
+- ✅ Tax Invoices with GST breakdown
+
+## 🔧 API Endpoints
+
+### POST /api/upload
+Upload and process invoice image
+```bash
+curl -X POST http://localhost:5000/api/upload \
+  -F "invoice=@/path/to/invoice.jpg"
+```
+
+**Response:**
 ```json
 {
-  "seller": {
-    "name": "Company Name",
-    "gstin": "GST Number",
-    "address": "Full Address"
-  },
-  "buyer": {
-    "name": "Buyer Name",
-    "gstin": "GST Number",
-    "address": "Full Address"
-  },
-  "invoice": {
-    "number": "INV-001",
-    "date": "DD-MM-YYYY",
-    "due_date": "DD-MM-YYYY",
-    "payment_terms": "Net 30"
-  },
-  "items": [
-    {
-      "item_name": "Product",
-      "quantity": "10",
-      "rate": "1000",
-      "tax_percent": "18",
-      "discount": "0",
-      "total": "11800"
-    }
-  ],
-  "tax": {
-    "cgst": "900",
-    "sgst": "900",
-    "igst": "0"
-  },
-  "amounts": {
-    "subtotal": "10000",
-    "total_tax": "1800",
-    "grand_total": "11800"
-  },
-  "payment": {
-    "mode": "Bank Transfer",
-    "bank": "Bank Name",
-    "account_no": "Account Number"
-  },
-  "validation": {
-    "gst_valid": true,
-    "total_match": true,
-    "notes": ""
+  "success": true,
+  "message": "Invoice processed successfully",
+  "data": {
+    "invoice_type": "Sales",
+    "invoice_details": {...},
+    "party_ledger": {...},
+    "line_items": [...],
+    "amounts": {...}
   }
 }
 ```
 
-## 🧪 Testing
-
-### Test Backend API
-
+### GET /api/invoices
+Get all invoices with pagination
 ```bash
-# Health check
-curl http://localhost:5000/api/health
+curl http://localhost:5000/api/invoices?page=1&limit=10
+```
 
-# Upload invoice
-curl -X POST http://localhost:5000/api/upload \
-  -F "invoice=@path/to/invoice.jpg"
+### GET /api/invoices/:id
+Get specific invoice by ID
+```bash
+curl http://localhost:5000/api/invoices/507f1f77bcf86cd799439011
+```
+
+### DELETE /api/invoices/:id
+Delete invoice
+```bash
+curl -X DELETE http://localhost:5000/api/invoices/507f1f77bcf86cd799439011
+```
+
+## 🛠️ Configuration
+
+### Backend Environment Variables
+
+`backend/.env`:
+```env
+# Server
+PORT=5000
+NODE_ENV=development
+FRONTEND_URL=http://localhost:5173
+
+# Google Gemini API (REQUIRED)
+GEMINI_API_KEY=your_api_key_here
+
+# MongoDB (OPTIONAL)
+MONGODB_URI=mongodb://localhost:27017/tally_invoices
+```
+
+### Frontend Environment Variables (Optional)
+
+`frontend/.env`:
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+## 🔍 How It Works
+
+### 1. **Image Upload**
+- User uploads invoice image (JPG, PNG, PDF)
+- File validated and temporarily stored
+
+### 2. **AI Vision Processing**
+- Gemini Vision API analyzes image directly
+- No OCR needed - AI "sees" the invoice
+- Extracts structured data intelligently
+
+### 3. **Data Structuring**
+- AI output mapped to Tally format
+- Handles multiple invoice types
+- Validates amounts and calculations
+
+### 4. **Database Storage** (if MongoDB configured)
+- Invoice saved with metadata
+- Searchable history
+- Pagination support
+
+### 5. **Display & Export**
+- Excel-style Tally grid view
+- CSV/JSON export
+- Delete functionality
+
+## 🧪 Retry Logic & Error Handling
+
+### Exponential Backoff
+When Gemini API returns 503/429 (quota exceeded):
+- **Retry 1**: Wait 2 seconds
+- **Retry 2**: Wait 4 seconds  
+- **Retry 3**: Wait 8 seconds
+- **After 3 retries**: Return error to user
+
+### Graceful Degradation
+- **MongoDB disabled**: App works without history
+- **API quota exceeded**: Clear error message
+- **Invalid image**: Validation before processing
 ```
 
 ### Test with Postman

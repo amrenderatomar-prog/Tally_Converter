@@ -17,7 +17,10 @@ export async function createInvoice(invoiceData) {
     // Extract and structure data for MongoDB
     const invoiceDoc = {
       // Basic identification
-      invoiceNumber: invoiceData.invoice_details?.invoice_number || invoiceData.invoice?.number || null,
+      invoiceNumber: invoiceData.invoice_details?.invoice_number || 
+                     invoiceData.invoice_details?.bill_number || 
+                     invoiceData.invoice_details?.voucher_number || 
+                     invoiceData.invoice?.number || null,
       invoiceDate: parseInvoiceDate(
         invoiceData.invoice_details?.invoice_date || invoiceData.invoice?.date
       ),
@@ -94,8 +97,14 @@ export async function createInvoice(invoiceData) {
         ]),
       },
 
-      // Line items
-      lineItems: parseLineItems(invoiceData.line_items || invoiceData.items || []),
+      // Line items (handle line_items, items, charges, usage_charges)
+      lineItems: parseLineItems(
+        invoiceData.line_items || 
+        invoiceData.items || 
+        invoiceData.charges || 
+        invoiceData.usage_charges || 
+        []
+      ),
 
       // Tax breakdown
       taxBreakdown: parseTaxBreakdown(invoiceData.tax_breakdown || invoiceData.taxes || []),
@@ -368,6 +377,20 @@ function parseInvoiceDate(dateString) {
   if (dateString instanceof Date) return dateString;
 
   try {
+    // Handle DD-MM-YYYY format (Indian invoices)
+    if (typeof dateString === 'string' && dateString.includes('-')) {
+      const parts = dateString.split('-');
+      if (parts.length === 3 && parts[0].length <= 2) {
+        // DD-MM-YYYY format
+        const day = parseInt(parts[0]);
+        const month = parseInt(parts[1]) - 1; // Month is 0-indexed
+        const year = parseInt(parts[2]);
+        const date = new Date(year, month, day);
+        if (!isNaN(date.getTime())) return date;
+      }
+    }
+    
+    // Try standard Date parsing
     const date = new Date(dateString);
     return isNaN(date.getTime()) ? null : date;
   } catch (error) {

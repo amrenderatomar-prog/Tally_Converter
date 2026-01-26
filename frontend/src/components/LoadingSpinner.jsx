@@ -2,35 +2,20 @@ import React from 'react';
 
 /**
  * Loading Spinner Component
- * Displays animated spinner with optional message
+ * Clean, minimal design
  */
-const LoadingSpinner = ({ message = 'Processing...' }) => {
+const LoadingSpinner = ({ message = 'Loading...' }) => {
     return (
-        <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
+        <div className="flex flex-col items-center justify-center">
             {/* Spinner */}
-            <div className="relative w-24 h-24 mb-6">
-                {/* Outer ring */}
-                <div className="absolute inset-0 border-4 border-primary-200 rounded-full"></div>
-                {/* Spinning ring */}
-                <div className="absolute inset-0 border-4 border-transparent border-t-primary-500 border-r-primary-500 rounded-full animate-spin"></div>
-                {/* Inner pulsing circle */}
-                <div className="absolute inset-3 bg-gradient-to-br from-primary-400 to-accent-400 rounded-full animate-pulse-slow opacity-30"></div>
+            <div className="relative w-16 h-16 mb-4">
+                <div className="absolute top-0 left-0 w-full h-full border-4 border-gray-200 rounded-full"></div>
+                <div className="absolute top-0 left-0 w-full h-full border-4 border-blue-600 rounded-full border-t-transparent animate-spin"></div>
             </div>
 
             {/* Message */}
-            <p className="text-lg font-semibold text-gray-700 mb-2">{message}</p>
-
-            {/* Sub-message */}
-            <p className="text-sm text-gray-500 text-center max-w-md">
-                This may take a moment as we extract and analyze your invoice data...
-            </p>
-
-            {/* Progress dots */}
-            <div className="flex space-x-2 mt-4">
-                <div className="w-2 h-2 bg-primary-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                <div className="w-2 h-2 bg-primary-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                <div className="w-2 h-2 bg-primary-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-            </div>
+            <p className="text-gray-700 font-medium">{message}</p>
+            <p className="text-sm text-gray-500 mt-2">This may take a few seconds</p>
         </div>
     );
 };

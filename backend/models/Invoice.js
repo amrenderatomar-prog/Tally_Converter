@@ -26,11 +26,15 @@ const invoiceSchema = new mongoose.Schema(
       required: true,
       enum: [
         'Sales Invoice',
+        'Sales Invoice - B2B',
         'Purchase Invoice',
         'Electricity Bill',
         'Water Bill',
+        'Utility Bill - Water',
+        'Utility Bill - LPG',
         'Gas Bill',
         'Telecom Bill',
+        'Telecom Bill - Mobile',
         'Credit Note',
         'Debit Note',
         'Receipt',
@@ -148,7 +152,7 @@ const invoiceSchema = new mongoose.Schema(
       processedAt: { type: Date, default: Date.now },
       extractionMethod: {
         type: String,
-        enum: ['Gemini Vision API', 'OCR + Gemini', 'Manual'],
+        enum: ['Gemini Vision API', 'OCR + Gemini', 'Manual', 'Automated Test Suite'],
         default: 'Gemini Vision API',
       },
       fileSize: { type: Number }, // in bytes

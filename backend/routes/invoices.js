@@ -7,6 +7,7 @@ import {
   permanentlyDeleteInvoice,
   getInvoiceStats,
 } from '../controllers/invoiceController.js';
+import { isMongoDBConnected } from '../config/mongodb.js';
 
 const router = express.Router();
 
@@ -25,6 +26,25 @@ const router = express.Router();
  */
 router.get('/', async (req, res) => {
   try {
+    // Check if database is connected
+    if (!isMongoDBConnected()) {
+      return res.status(200).json({
+        success: false,
+        error: 'Database is not configured. Invoice history is not available.',
+        data: {
+          invoices: [],
+          pagination: {
+            currentPage: 1,
+            totalPages: 0,
+            totalItems: 0,
+            itemsPerPage: 10,
+            hasNextPage: false,
+            hasPrevPage: false
+          }
+        }
+      });
+    }
+
     const options = {
       page: parseInt(req.query.page) || 1,
       limit: parseInt(req.query.limit) || 10,

@@ -53,11 +53,12 @@ export const uploadInvoice = async (file, onProgress) => {
 
 /**
  * Get all invoices
+ * @param {Object} params - Query parameters (page, limit)
  * @returns {Promise<Object>} List of all invoices
  */
-export const getAllInvoices = async () => {
+export const getAllInvoices = async (params = {}) => {
     try {
-        const response = await axios.get(`${API_BASE_URL}/api/invoices`);
+        const response = await axios.get(`${API_BASE_URL}/api/invoices`, { params });
         return response.data;
     } catch (error) {
         console.error('API Error:', error);

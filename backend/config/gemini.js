@@ -235,9 +235,9 @@ export function getGeminiModel() {
             model: "gemini-2.5-flash",
             generationConfig: {
                 temperature: 0.1,
-                topK: 32,
-                topP: 1,
-                maxOutputTokens: 32768, 
+                topK: 1,           // Reduced for faster responses
+                topP: 0.95,        // Slightly reduced
+                maxOutputTokens: 8192,  // Increased from 2048 - balanced speed & completeness 
                 responseMimeType: "application/json",
             },
             safetySettings: [

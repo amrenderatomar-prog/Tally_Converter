@@ -2,9 +2,12 @@ import { getGeminiModel, SYSTEM_PROMPT } from '../config/gemini.js';
 import fs from 'fs';
 
 
-export async function extractInvoiceDataFromImage(imagePath) {
+export async function extractInvoiceDataFromImage(imagePath, retryCount = 0, maxRetries = 3) {
     try {
         console.log('🤖 Starting AI Vision extraction...');
+        if (retryCount > 0) {
+            console.log(`🔄 Retry attempt ${retryCount}/${maxRetries}`);
+        }
 
         if (!fs.existsSync(imagePath)) {
             throw new Error('Image file not found');
@@ -21,22 +24,10 @@ export async function extractInvoiceDataFromImage(imagePath) {
 
         console.log('📸 Image loaded, size:', Math.round(imageBuffer.length / 1024), 'KB');
 
-        // Construct the vision prompt
+        // Optimized concise prompt for faster response
         const visionPrompt = `${SYSTEM_PROMPT}
 
-Analyze this invoice/bill image and extract ALL information visible in the image.
-Look carefully at:
-- Company/Service provider name and logo
-- Consumer/Customer details (name, ID, account number, meter number)
-- Invoice/Bill number and dates
-- Meter readings (if electricity/water/gas bill)
-- All line items and charges
-- Tax breakdown
-- Total amounts
-- Payment details
-
-Extract EVERY field you can see in the image, even if partially visible.
-Return ONLY the JSON data, no explanations.`;
+Extract ALL data from this invoice/bill image. Return ONLY JSON, no explanations.`;
 
         // Generate content with image
         const result = await model.generateContent([
@@ -113,11 +104,37 @@ Return ONLY the JSON data, no explanations.`;
     } catch (error) {
         console.error('❌ AI Vision Extraction Error:', error.message);
 
-        // Check if it's a quota error
+        // Check if it's a retry-able error (503, 429, quota exceeded, overloaded)
+        const isRetryable = error.message?.includes('503') || 
+                          error.message?.includes('overloaded') ||
+                          error.message?.includes('quota') || 
+                          error.message?.includes('429') ||
+                          error.message?.includes('Service Unavailable');
+
+        if (isRetryable && retryCount < maxRetries) {
+            // Exponential backoff: 2s, 4s, 8s
+            const delay = Math.pow(2, retryCount + 1) * 1000;
+            console.log(`⏳ API overloaded/quota exceeded. Retrying in ${delay/1000} seconds...`);
+            
+            await new Promise(resolve => setTimeout(resolve, delay));
+            return extractInvoiceDataFromImage(imagePath, retryCount + 1, maxRetries);
+        }
+
+        // Check if it's a quota error after all retries
         if (error.message?.includes('quota') || error.message?.includes('429')) {
             return {
-                error: 'API quota exceeded. Please wait a few minutes and try again.',
-                errorType: 'QUOTA_EXCEEDED',
+                error: 'API quota exceeded after retries. Please wait a few minutes and try again.',
+                errorType: 'API_QUOTA_EXCEEDED',
+                invoice_type: 'Error',
+                details: error.message
+            };
+        }
+
+        // Check if still overloaded after retries
+        if (error.message?.includes('503') || error.message?.includes('overloaded')) {
+            return {
+                error: 'Gemini API is currently overloaded. Please try again in a few moments.',
+                errorType: 'API_OVERLOADED',
                 invoice_type: 'Error',
                 details: error.message
             };
