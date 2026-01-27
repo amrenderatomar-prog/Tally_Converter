@@ -61,6 +61,27 @@ Extract ALL data from this invoice/bill image. Return ONLY JSON, no explanations
 
         console.log('🧹 Cleaned Response (first 200 chars):', text.substring(0, 200));
 
+        // Check for truncated JSON (incomplete closing braces)
+        const openBraces = (text.match(/\{/g) || []).length;
+        const closeBraces = (text.match(/\}/g) || []).length;
+        const openBrackets = (text.match(/\[/g) || []).length;
+        const closeBrackets = (text.match(/\]/g) || []).length;
+        
+        if (openBraces !== closeBraces || openBrackets !== closeBrackets) {
+            console.warn(`⚠️  JSON appears truncated - Open braces: ${openBraces}, Close braces: ${closeBraces}, Open brackets: ${openBrackets}, Close brackets: ${closeBrackets}`);
+            
+            // Attempt to close the JSON properly
+            let fixedText = text;
+            while (openBrackets > closeBrackets) {
+                fixedText += ']';
+            }
+            while (openBraces > closeBraces) {
+                fixedText += '}';
+            }
+            text = fixedText;
+            console.log('🔧 Attempted to fix truncated JSON');
+        }
+
         // Parse JSON
         let invoiceData;
         try {
@@ -70,7 +91,20 @@ Extract ALL data from this invoice/bill image. Return ONLY JSON, no explanations
             console.error('📋 Full response length:', text.length);
             console.error('📋 First 500 chars:', text.substring(0, 500));
             console.error('📋 Last 500 chars:', text.substring(Math.max(0, text.length - 500)));
-            throw new Error(`AI returned invalid JSON: ${parseError.message}`);
+            
+            // Try to extract whatever valid JSON we can get
+            try {
+                console.log('🔍 Attempting to salvage partial data...');
+                // Create a minimal response indicating the error
+                invoiceData = { 
+                    invoice_type: 'Error - Incomplete Response',
+                    error: 'AI response was truncated or malformed. Please try uploading again.',
+                    errorType: 'TRUNCATED_RESPONSE',
+                    raw_response_length: text.length
+                };
+            } catch {
+                throw new Error(`AI returned invalid JSON: ${parseError.message}`);
+            }
         }
 
         // Validate the structure

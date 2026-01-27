@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-console.log('✅ Gemini AI initialized', genAI);
+console.log('✅ Gemini AI initialized');
 export const SYSTEM_PROMPT = `You are an expert accounting AI that extracts ALL data from invoices/bills and formats it for Tally ERP import.
 
 CRITICAL JSON OUTPUT RULES:
@@ -237,7 +237,7 @@ export function getGeminiModel() {
                 temperature: 0.1,
                 topK: 1,           // Reduced for faster responses
                 topP: 0.95,        // Slightly reduced
-                maxOutputTokens: 8192,  // Increased from 2048 - balanced speed & completeness 
+                maxOutputTokens: 16384,  // Increased to prevent truncation of large invoices 
                 responseMimeType: "application/json",
             },
             safetySettings: [

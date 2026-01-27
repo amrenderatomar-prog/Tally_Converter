@@ -161,11 +161,7 @@ export async function createInvoice(invoiceData) {
   }
 }
 
-/**
- * Get invoice by ID
- * @param {string} id - Invoice ID
- * @returns {Promise<Object>} Invoice document
- */
+
 export async function getInvoiceById(id) {
   try {
     if (!isMongoDBConnected()) {
@@ -185,11 +181,7 @@ export async function getInvoiceById(id) {
   }
 }
 
-/**
- * Get all invoices with pagination and filtering
- * @param {Object} options - Query options
- * @returns {Promise<Object>} Paginated invoices
- */
+
 export async function getAllInvoices(options = {}) {
   try {
     if (!isMongoDBConnected()) {
