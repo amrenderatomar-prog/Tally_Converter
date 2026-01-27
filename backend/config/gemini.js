@@ -234,9 +234,9 @@ export function getGeminiModel() {
         const model = genAI.getGenerativeModel({
             model: "gemini-2.5-flash",
             generationConfig: {
-                temperature: 0.1,
-                topK: 1,           // Reduced for faster responses
-                topP: 0.95,        // Slightly reduced
+                temperature: 0.2,
+                // topK: 1,           // Reduced for faster responses
+                topP: 0.9,        // Slightly reduced
                 maxOutputTokens: 16384,  // Increased to prevent truncation of large invoices 
                 responseMimeType: "application/json",
             },

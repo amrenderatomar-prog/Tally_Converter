@@ -481,11 +481,7 @@ function extractAdditionalInfo(obj, knownFields = []) {
   return Object.keys(additional).length > 0 ? additional : null;
 }
 
-/**
- * Generate tags for invoice categorization
- * @param {Object} invoiceData - Invoice data
- * @returns {Array} Tags
- */
+
 function generateTags(invoiceData) {
   const tags = [];
 
